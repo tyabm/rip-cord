@@ -122,7 +122,8 @@ class _DrillScreenState extends ConsumerState<DrillScreen> {
       await repo.abortActivation(eventId: _eventId!, durationSec: _elapsed);
       notifyDataChanged(ref);
     }
-    exitRipCordApp();
+    if (!mounted) return;
+    exitRipCordApp(context);
   }
 
   @override
@@ -133,11 +134,7 @@ class _DrillScreenState extends ConsumerState<DrillScreen> {
         title: const Text('Urge drill'),
         automaticallyImplyLeading: false,
         actions: [
-          IconButton(
-            tooltip: 'Exit',
-            onPressed: _finishing ? null : _exitApp,
-            icon: const Icon(Icons.close),
-          ),
+          ?ripCordExitButton(onPressed: _finishing ? null : _exitApp),
         ],
       ),
       body: switch (_phase) {

@@ -74,4 +74,15 @@ void main() {
     expect(leaveAcknowledgement(settings), 'You can put the phone down.');
     expect(trustedCheckInLabel(settings), isNull);
   });
+
+  test('iOS walk timer acknowledgement opens Clock without claiming a started timer', () {
+    final settings = AppSettings(
+      handoffKind: HandoffKind.walkTimer,
+      walkTimerMinutes: 10,
+    );
+    expect(
+      leaveAcknowledgement(settings, iosHandoffCopy: true),
+      'Opening Clock timers. Start a 10-minute walk, then put the phone down.',
+    );
+  });
 }

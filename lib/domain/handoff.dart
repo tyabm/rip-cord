@@ -90,16 +90,25 @@ bool handoffIsReady(AppSettings settings) {
   }
 }
 
-String leaveAcknowledgement(AppSettings settings) {
+String leaveAcknowledgement(
+  AppSettings settings, {
+  bool iosHandoffCopy = false,
+}) {
   switch (settings.handoffKind) {
     case HandoffKind.none:
       return 'You can put the phone down.';
     case HandoffKind.walkTimer:
       final minutes = settings.walkTimerMinutes;
+      if (iosHandoffCopy) {
+        return 'Opening Clock timers. Start a $minutes-minute walk, then put the phone down.';
+      }
       return 'Opening a $minutes-minute walk timer in Clock, then leaving.';
     case HandoffKind.music:
       if (musicLaunchUri(settings.musicUri) == null) {
         return 'You can put the phone down.';
+      }
+      if (iosHandoffCopy) {
+        return 'Opening your music, then put the phone down.';
       }
       return 'Opening your music, then leaving.';
     case HandoffKind.call:
@@ -108,7 +117,13 @@ String leaveAcknowledgement(AppSettings settings) {
       }
       final name = settings.trustedPersonName?.trim();
       if (name != null && name.isNotEmpty) {
+        if (iosHandoffCopy) {
+          return 'Opening the dialer for $name, then put the phone down.';
+        }
         return 'Opening the dialer for $name, then leaving.';
+      }
+      if (iosHandoffCopy) {
+        return 'Opening the dialer, then put the phone down.';
       }
       return 'Opening the dialer, then leaving.';
   }

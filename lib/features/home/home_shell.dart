@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../platform/rip_cord_platform.dart';
 import '../../providers/app_providers.dart';
 import '../common/app_chrome.dart';
 import '../expectation/pending_outcome_prompt.dart';
@@ -160,7 +161,9 @@ class HomeTab extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Also available from Quick Settings and the home-screen widget.',
+                    ripCordIsIos
+                        ? 'Also available from the Home Screen widget, Lock Screen, Control Center, and Shortcuts.'
+                        : 'Also available from Quick Settings and the home-screen widget.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
