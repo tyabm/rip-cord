@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../platform/rip_cord_platform.dart';
 
 /// Shared app-bar actions: About (?) and Exit (X).
+/// iOS does not let an app quit itself, so Exit is omitted there.
 List<Widget> ripCordAppBarActions(BuildContext context) {
   return [
     IconButton(
@@ -10,12 +14,13 @@ List<Widget> ripCordAppBarActions(BuildContext context) {
       icon: const Icon(Icons.help_outline),
       style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
     ),
-    IconButton(
-      tooltip: 'Exit',
-      onPressed: exitRipCordApp,
-      icon: const Icon(Icons.close),
-      style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-    ),
+    if (!ripCordIsIos)
+      IconButton(
+        tooltip: 'Exit',
+        onPressed: () => exitRipCordApp(context),
+        icon: const Icon(Icons.close),
+        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
   ];
 }
 
@@ -78,7 +83,25 @@ Future<void> showAboutRipCordDialog(BuildContext context) {
   );
 }
 
-/// Leaves the app (returns to the Android launcher).
-void exitRipCordApp() {
+/// Leaves the app on Android. On iOS, returns Home so the user can put the
+/// phone down; Apple does not allow apps to quit themselves.
+void exitRipCordApp([BuildContext? context]) {
+  if (ripCordIsIos) {
+    if (context != null && context.mounted) {
+      GoRouter.maybeOf(context)?.go('/');
+    }
+    return;
+  }
   SystemNavigator.pop();
+}
+
+/// App-bar close control. Hidden on the main tabs on iOS.
+Widget? ripCordExitButton({
+  required VoidCallback? onPressed,
+}) {
+  return IconButton(
+    tooltip: ripCordIsIos ? 'Close' : 'Exit',
+    onPressed: onPressed,
+    icon: const Icon(Icons.close),
+  );
 }

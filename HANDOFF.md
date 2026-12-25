@@ -1,7 +1,7 @@
 # Rip-Cord — Project Handoff
 
 **Last updated:** 2026-11-14  
-**Status:** MVP complete. The app is a short, finite interrupt: pull, one competing response (or a sub-minute urge drill), then leave. No bonus unlock, no variable-ratio reward, no return-to-Home celebration. Release version remains `1.0.0+2` (Play closed testing; do not upload from this change).  
+**Status:** MVP complete on Android, with an iPhone port in the same Flutter codebase. The app is a short, finite interrupt: pull, one competing response (or a sub-minute urge drill), then leave. No bonus unlock, no variable-ratio reward, no return-to-Home celebration. Current version is `1.0.2+4`.  
 **Repo path:** `C:\Users\tyler\rip-cord`  
 **Package ID:** `com.ripcord.rip_cord`
 
@@ -142,6 +142,7 @@ rip-cord/
     theme/
   assets/sounds/     # breath_chime.wav
   android/           # TileService, Widget, MainActivity, manifests
+  ios/               # Runner, WidgetKit extension, deep link, notifications
   test/              # reinforcement, handoff, drill, library migration, settings migration
   README.md          # end-user setup, sideload, reinstall
   HANDOFF.md         # this file
@@ -177,7 +178,6 @@ rip-cord/
 - Floating overlay over other apps (`SYSTEM_ALERT_WINDOW`)  
 - Automatic unlock / app-launch urge detection  
 - Volume-key / side-button remapping  
-- iOS  
 - ML urge prediction  
 - Token shop, streak insurance, variable-ratio bonuses, and other engagement loops  
 - Rich charts beyond summary chips  
@@ -230,12 +230,12 @@ flutter run -d R5CX202DG7F
 
 | Layer | Choice | Why |
 |-------|--------|-----|
-| Framework | Flutter (Android-only platform folder) | Preferred single codebase; native tile/widget via Kotlin |
+| Framework | Flutter (`android/` and `ios/`) | Preferred single codebase; native tile/widget via Kotlin and WidgetKit |
 | State | Riverpod | Simple `dataVersionProvider` invalidation after mutations |
 | Nav | go_router + `StatefulShellRoute` | Deep link to `/activate` |
 | Storage | Prefs + JSON files | No code generation; fine for current scale |
 | Audio | `audioplayers` + local WAV | Soft breath chime, offline |
-| Native | Hand-written `TileService` + `AppWidgetProvider` | Avoid fragile pub plugins for QS |
+| Native | Hand-written Android tile/widget; iOS WidgetKit + App Intents | Avoid fragile pub plugins for OS entry points |
 
 **Reinforcement product rule (documented in Settings):**  
 Abort does not break streak; only **streak window expiry** does.
@@ -288,7 +288,7 @@ Points, streaks, shops, and insurance are out of scope. The app should stay a sh
 | Feature | Notes |
 |---------|--------|
 | **Play Store packaging** | Real keystore, privacy policy, Data safety |
-| **iOS port** | Widgets + Shortcuts |
+| **iOS port** | Done: runner, deep links, widgets, Control Center, Shortcuts, local reminder |
 | **Instrumented UI tests** | Activate → complete → log |
 | **Perf budget** | Tile → first frame on S24+ |
 | **Upgrade storage** | Drift/SQLite if needed |

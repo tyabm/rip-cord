@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../domain/expectation.dart';
 import '../../domain/handoff.dart';
+import '../../platform/rip_cord_platform.dart';
 import '../../providers/app_providers.dart';
 import '../../services/expectation_nudge.dart';
 import '../../services/handoff_service.dart';
@@ -77,7 +79,13 @@ class _DoneScreenState extends ConsumerState<DoneScreen> {
     } catch (_) {
       // Still leave if Clock, music, or the dialer cannot open.
     }
-    exitRipCordApp();
+    if (!mounted) return;
+    if (ripCordIsIos) {
+      // iOS cannot quit the app. Return Home so Leave now and Close work.
+      context.go('/');
+      return;
+    }
+    exitRipCordApp(context);
   }
 
   void _pauseForCheckIn() {
@@ -94,11 +102,7 @@ class _DoneScreenState extends ConsumerState<DoneScreen> {
         title: const Text('Rip-Cord'),
         automaticallyImplyLeading: false,
         actions: [
-          IconButton(
-            tooltip: 'Exit',
-            onPressed: _leave,
-            icon: const Icon(Icons.close),
-          ),
+          ?ripCordExitButton(onPressed: _leave),
         ],
       ),
       body: SafeArea(
@@ -123,7 +127,10 @@ class _DoneScreenState extends ConsumerState<DoneScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                leaveAcknowledgement(settings),
+                leaveAcknowledgement(
+                  settings,
+                  iosHandoffCopy: ripCordIsIos,
+                ),
                 style: theme.textTheme.titleMedium?.copyWith(
                   height: 1.4,
                   color: theme.colorScheme.onSurfaceVariant,

@@ -11,13 +11,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   Uri? launchUri;
-  try {
-    final initial = await _channel.invokeMethod<String>('getInitialLink');
-    if (initial != null && initial.isNotEmpty) {
-      launchUri = Uri.tryParse(initial);
+  for (var attempt = 0; attempt < 10; attempt++) {
+    try {
+      final initial = await _channel.invokeMethod<String>('getInitialLink');
+      if (initial != null && initial.isNotEmpty) {
+        launchUri = Uri.tryParse(initial);
+      }
+      break;
+    } catch (_) {
+      // iOS may register the channel just after Dart starts.
+      await Future<void>.delayed(const Duration(milliseconds: 30));
     }
-  } catch (_) {
-    // Channel optional when running without custom MainActivity methods.
   }
 
   // Also honor Flutter's default route / deep link if provided.

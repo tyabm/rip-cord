@@ -1,8 +1,14 @@
+import 'dart:io';
+
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/handoff.dart';
 import '../domain/models.dart';
+
+/// Opens the Clock timers tab. iOS does not let another app start a timer
+/// with a duration, so the walk length stays a reminder on the Done screen.
+final Uri iosClockTimerUri = Uri.parse('clock-timer://');
 
 /// Launches the pre-chosen replacement action, if it is ready.
 /// Walk timers go to the system Clock app. Music and calls use an external
@@ -14,6 +20,10 @@ Future<void> launchConfiguredHandoff(AppSettings settings) async {
     case HandoffKind.walkTimer:
       final spec = walkTimerLaunchFor(settings);
       if (spec == null) return;
+      if (Platform.isIOS) {
+        await launchUrl(iosClockTimerUri, mode: LaunchMode.externalApplication);
+        return;
+      }
       final intent = AndroidIntent(
         action: spec.action,
         arguments: <String, dynamic>{

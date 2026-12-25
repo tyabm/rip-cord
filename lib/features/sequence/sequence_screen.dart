@@ -130,7 +130,8 @@ class _SequenceScreenState extends ConsumerState<SequenceScreen> {
       ref.read(activeSequenceProvider.notifier).state = null;
       notifyDataChanged(ref);
     }
-    exitRipCordApp();
+    if (!mounted) return;
+    exitRipCordApp(context);
   }
 
   Future<void> _abort() async {
@@ -321,11 +322,7 @@ class _SequenceScreenState extends ConsumerState<SequenceScreen> {
         title: const Text('Rip-Cord'),
         automaticallyImplyLeading: false,
         actions: [
-          IconButton(
-            tooltip: 'Exit',
-            onPressed: _finishing ? null : _exitApp,
-            icon: const Icon(Icons.close),
-          ),
+          ?ripCordExitButton(onPressed: _finishing ? null : _exitApp),
         ],
       ),
       body: body,

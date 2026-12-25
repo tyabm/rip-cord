@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/seed.dart';
 import '../../domain/handoff.dart';
 import '../../domain/models.dart';
+import '../../platform/rip_cord_platform.dart';
 import '../../providers/app_providers.dart';
 import '../../services/expectation_nudge.dart';
 import '../common/app_chrome.dart';
@@ -76,8 +77,11 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               _SectionTitle('After a pull'),
               Text(
-                'Choose one optional next step. Rip-Cord opens it, then leaves. '
-                'If you choose none, the app just closes.',
+                ripCordIsIos
+                    ? 'Choose one optional next step. Rip-Cord opens it, then you can put the phone down. '
+                        'If you choose none, stay here and put the phone down.'
+                    : 'Choose one optional next step. Rip-Cord opens it, then leaves. '
+                        'If you choose none, the app just closes.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -90,27 +94,33 @@ class SettingsScreen extends ConsumerWidget {
                     save(settings.copyWith(handoffKind: value));
                   }
                 },
-                child: const Column(
+                child: Column(
                   children: [
                     RadioListTile<HandoffKind>(
                       value: HandoffKind.none,
                       contentPadding: EdgeInsets.zero,
-                      title: Text('None'),
-                      subtitle: Text('Close Rip-Cord'),
+                      title: const Text('None'),
+                      subtitle: Text(
+                        ripCordIsIos ? 'Put the phone down' : 'Close Rip-Cord',
+                      ),
                     ),
                     RadioListTile<HandoffKind>(
                       value: HandoffKind.walkTimer,
                       contentPadding: EdgeInsets.zero,
-                      title: Text('Walk timer'),
-                      subtitle: Text('Hand a timer to the Clock app'),
+                      title: const Text('Walk timer'),
+                      subtitle: Text(
+                        ripCordIsIos
+                            ? 'Open Clock on the Timers tab'
+                            : 'Hand a timer to the Clock app',
+                      ),
                     ),
-                    RadioListTile<HandoffKind>(
+                    const RadioListTile<HandoffKind>(
                       value: HandoffKind.music,
                       contentPadding: EdgeInsets.zero,
                       title: Text('Music'),
                       subtitle: Text('Open a playlist or link'),
                     ),
-                    RadioListTile<HandoffKind>(
+                    const RadioListTile<HandoffKind>(
                       value: HandoffKind.call,
                       contentPadding: EdgeInsets.zero,
                       title: Text('Call'),
@@ -159,7 +169,9 @@ class SettingsScreen extends ConsumerWidget {
               if (settings.handoffKind == HandoffKind.call &&
                   dialerUri(settings.trustedPersonPhone) == null)
                 Text(
-                  'Add a phone number under Trusted person. Until then, a pull just closes the app.',
+                  ripCordIsIos
+                      ? 'Add a phone number under Trusted person. Until then, a pull stays on the Done screen.'
+                      : 'Add a phone number under Trusted person. Until then, a pull just closes the app.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -176,8 +188,10 @@ class SettingsScreen extends ConsumerWidget {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Use the urge drill as the default pull'),
-                subtitle: const Text(
-                  'The Rip-Cord button, Quick Settings tile, widget, and deep link open the drill. A prompt is still available on Home.',
+                subtitle: Text(
+                  ripCordIsIos
+                      ? 'The Rip-Cord button, widget, Control Center, Shortcuts, and deep link open the drill. A prompt is still available on Home.'
+                      : 'The Rip-Cord button, Quick Settings tile, widget, and deep link open the drill. A prompt is still available on Home.',
                 ),
                 value: settings.drillIsDefaultPull,
                 onChanged: (v) =>
@@ -515,95 +529,150 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               _SectionTitle('Activation methods'),
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Quick Settings tile',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Swipe down twice → pencil / edit → drag “Rip-Cord” into the panel. One tap starts the sequence.',
-                      ),
-                      SizedBox(height: 12),
-                      Text(
-                        'Home-screen widget',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Long-press home screen → Widgets → Rip-Cord → place the 1×1 button. One tap activates.',
-                      ),
-                      SizedBox(height: 12),
-                      Text(
-                        'Deep link',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(height: 4),
-                      Text('ripcord://activate?source=tile'),
-                    ],
+              if (ripCordIsIos) ...[
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Home Screen widget',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Long-press the Home Screen → Edit → Add Widget → Rip-Cord. One tap starts a pull.',
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Lock Screen',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Long-press the Lock Screen → Customize → add the Rip-Cord widget.',
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Control Center',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Open Control Center → Edit → Add a Control → Rip-Cord. One tap starts a pull.',
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Shortcuts and Action Button',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'In Shortcuts, add Pull Rip-Cord. You can assign that shortcut to the Action Button or Back Tap.',
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Deep link',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text('ripcord://activate?source=widget'),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Samsung side key',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'On One UI: Settings → Advanced features → Side button (or Side key). '
-                        'Set Double press to Open app, then choose Rip-Cord.\n\n'
-                        'If that menu is missing, try Settings → Advanced features and look for Side button / Side key.',
-                      ),
-                    ],
+              ] else ...[
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Quick Settings tile',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Swipe down twice → pencil / edit → drag “Rip-Cord” into the panel. One tap starts the sequence.',
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Home-screen widget',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Long-press home screen → Widgets → Rip-Cord → place the 1×1 button. One tap activates.',
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Deep link',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text('ripcord://activate?source=tile'),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                onPressed: () async {
-                  const channel = MethodChannel(
-                    'com.ripcord.rip_cord/activation',
-                  );
-                  try {
-                    final opened = await channel.invokeMethod<bool>(
-                      'openSideKeySettings',
+                const SizedBox(height: 12),
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Samsung side key',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'On One UI: Settings → Advanced features → Side button (or Side key). '
+                          'Set Double press to Open app, then choose Rip-Cord.\n\n'
+                          'If that menu is missing, try Settings → Advanced features and look for Side button / Side key.',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonalIcon(
+                  onPressed: () async {
+                    const channel = MethodChannel(
+                      'com.ripcord.rip_cord/activation',
                     );
-                    if (context.mounted && opened != true) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Could not open Side button settings. Use Settings → Advanced features → Side button.',
-                          ),
-                        ),
+                    try {
+                      final opened = await channel.invokeMethod<bool>(
+                        'openSideKeySettings',
                       );
-                    }
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Open Settings → Advanced features → Side button, then assign Rip-Cord.',
+                      if (context.mounted && opened != true) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Could not open Side button settings. Use Settings → Advanced features → Side button.',
+                            ),
                           ),
-                        ),
-                      );
+                        );
+                      }
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Open Settings → Advanced features → Side button, then assign Rip-Cord.',
+                            ),
+                          ),
+                        );
+                      }
                     }
-                  }
-                },
-                icon: const Icon(Icons.power_settings_new),
-                label: const Text('Open Side button settings'),
-              ),
+                  },
+                  icon: const Icon(Icons.power_settings_new),
+                  label: const Text('Open Side button settings'),
+                ),
+              ],
               const SizedBox(height: 24),
               _SectionTitle('Data & privacy'),
               const ListTile(

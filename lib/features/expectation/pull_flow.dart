@@ -218,11 +218,7 @@ class _PullFlowState extends ConsumerState<PullFlow> {
         title: const Text('Rip-Cord'),
         automaticallyImplyLeading: false,
         actions: [
-          IconButton(
-            tooltip: 'Exit',
-            onPressed: exitRipCordApp,
-            icon: const Icon(Icons.close),
-          ),
+          ?ripCordExitButton(onPressed: () => exitRipCordApp(context)),
         ],
       ),
       body: SafeArea(
